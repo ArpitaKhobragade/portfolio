@@ -5,7 +5,6 @@ import { useEffect } from "react";
 
 type CountState = { node: Text; orig: string; target: number; fmt: (v: number) => string };
 type Counted = HTMLElement & { _count?: CountState };
-type Fig = HTMLElement & { _cx?: number; _cy?: number };
 
 const $$ = <T extends Element = HTMLElement>(sel: string) => Array.from(document.querySelectorAll<T>(sel));
 
@@ -132,71 +131,6 @@ export default function Motion() {
           text.nodeValue = orig;
         });
       });
-
-      // 4. stacked screenshots that spread into the grid as you scroll
-      const galleries = $$(".gallery");
-      if (galleries.length) {
-        const clamp = (v: number) => Math.max(0, Math.min(1, v));
-        const state = galleries.map((g) => ({ g, figs: Array.from(g.children) as Fig[], w: 0 }));
-        const measure = () =>
-          state.forEach((s) => {
-            s.figs.forEach((f) => {
-              f._cx = f.offsetLeft + f.offsetWidth / 2;
-              f._cy = f.offsetTop + f.offsetHeight / 2;
-            });
-            s.w = s.g.offsetWidth;
-          });
-        const spread = () => {
-          const vh = window.innerHeight;
-          const enabled = window.innerWidth > 700;
-          state.forEach((s) => {
-            const n = s.figs.length;
-            const p = enabled ? clamp((vh * 0.95 - s.g.getBoundingClientRect().top) / (vh * 0.6)) : 1;
-            const e = 1 - Math.pow(1 - p, 3);
-            s.figs.forEach((f, i) => {
-              if (e >= 0.999) {
-                f.style.transform = "";
-                f.style.zIndex = "";
-                return;
-              }
-              const mid = (n - 1) / 2;
-              const k = 1 - e;
-              const tx = (s.w / 2 - (f._cx ?? 0)) * k + (i - mid) * 12 * k;
-              const ty = ((s.figs[0]._cy ?? 0) - (f._cy ?? 0)) * k + (i - mid) * 3 * k;
-              f.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) rotate(${((i - mid) * 2.6 * k).toFixed(2)}deg) scale(${(0.8 + 0.2 * e).toFixed(3)})`;
-              f.style.zIndex = String(i + 1);
-            });
-          });
-        };
-        let queued = false;
-        const queue = () => {
-          if (queued) return;
-          queued = true;
-          requestAnimationFrame(() => {
-            queued = false;
-            spread();
-          });
-        };
-        on("scroll", queue, { passive: true });
-        on("resize", () => {
-          measure();
-          queue();
-        });
-        on("load", () => {
-          measure();
-          spread();
-        });
-        measure();
-        spread();
-        cleanups.push(() =>
-          state.forEach((s) =>
-            s.figs.forEach((f) => {
-              f.style.transform = "";
-              f.style.zIndex = "";
-            }),
-          ),
-        );
-      }
     }
 
     // fan on phones: rows slide in as they enter the screen

@@ -64,11 +64,12 @@ export const PROJECTS: Project[] = [
     "mini_sub": "AI Communication Coach",
     "thumb": "mock-talkzy.webp",
     "cover": "mockw-talkzy.webp",
-    "desc": "A web app where a student reads a passage aloud, has a spoken conversation with an AI coach, and gets a one-page PDF report.",
+    "desc": "A web app where a student reads a passage aloud, talks it through with an AI coach, and gets a simple report and a one-page PDF, with ranks, streaks and a Library of 50 topics to keep practising.",
     "problem": "Students rarely get specific, honest feedback on spoken English, and generic AI feedback can invent problems the student never had.",
     "features": [
       "Word-by-word reading tracking, underlined as each word is heard",
-      "Open-ended spoken coaching conversation with adaptive turn-taking",
+      "Student accounts that keep progress across devices, plus ranks, XP, daily missions and badges",
+      "Open-ended spoken coaching conversation with adaptive turn-taking, and a Library of 50 practice topics",
       "Pace and filler words counted in code, with AI feedback checked against the transcript",
       "One-page PDF report with a personalized plan for next time"
     ],
@@ -81,6 +82,7 @@ export const PROJECTS: Project[] = [
       "Cartesia",
       "Silero VAD",
       "MediaPipe",
+      "Tailwind CSS",
       "Upstash Redis",
       "Vercel"
     ],
@@ -104,14 +106,14 @@ export const PROJECTS: Project[] = [
         "Voice AI"
       ]
     ],
-    "lede": "An AI-powered communication and speaking coach: reading analysis, speech processing, a spoken coaching conversation, and personalised feedback that can be verified against what the student actually said.",
+    "lede": "An AI-powered speaking coach: reading analysis, speech processing, a spoken coaching conversation, student accounts with ranks and streaks, and feedback that can be verified against what the student actually said.",
     "overview": [
-      "Talkzy helps management students (MBA and BBA) speak English with more confidence. A student picks a specialization and goal, reads a short passage aloud, then talks with an AI coach about what they read. A feedback report follows, written in simple language: what went well, what to fix, and exactly how to fix it.",
-      "A session has three phases: <b>reading</b> (accuracy and pace are measured while each word is underlined as it is heard), <b>conversation</b> (the coach reacts to what the student really said, with no fixed question list), and a <b>report</b> that can be downloaded as a one-page PDF."
+      "Talkzy helps school and college students speak English with more confidence. A student picks a subject and a goal, reads a short passage aloud, then talks with an AI coach about what they read. A report follows, written in very simple language: what went well, what to fix, and exactly how to fix it.",
+      "A session has three phases: <b>reading</b> (accuracy and pace are measured while each word is underlined as it is heard), <b>conversation</b> (the coach reacts to what the student really said, with no fixed question list), and a <b>report</b> that can be downloaded as a one-page PDF. A student can also practise one phase only, and the Library offers 50 topics (interviews, school, workplace, public speaking, college, everyday English and debate) that each work for both reading and talking."
     ],
     "problem_full": "Practising speaking alone gives no feedback, and a tutor is not always available. Letting an LLM judge a transcript on its own is risky: it can state numbers it never measured, praise answers that were empty, or quote words the student never said. Feedback only helps if the student can trust it.",
     "solution": [
-      "I built the whole application end to end: the speech pipeline, the coach prompt and turn-taking logic, the verification layer, the report and PDF export, the progress tracking and admin view, and the evaluation harness.",
+      "I built the whole application end to end: the speech pipeline, the coach prompt and turn-taking logic, the verification layer, the report and PDF export, student accounts, the ranks and missions, the admin view, and the evaluation harness.",
       "The key design choice is a split of responsibility. <b>Code measures; the model explains.</b> Pace, filler words, pauses, answer length and reading accuracy are computed deterministically. The LLM writes the feedback text and the grammar, vocabulary and structure assessment, which is labelled as the AI's opinion. Every quote the LLM puts in a report is checked against the transcript on the server, so a report can never show words the student did not say."
     ],
     "arch_flow": [
@@ -143,7 +145,7 @@ export const PROJECTS: Project[] = [
     "arch_text": [
       "<b>Voice in:</b> Silero VAD in the browser finds each stretch of speech and each segment goes through the app's own server route to Sarvam speech-to-text. Groq Whisper supplies fast live words while reading (about a third of a second); Chrome's recogniser is an automatic fallback.",
       "<b>AI:</b> Groq writes the coach's replies with automatic fail-over across models when one hits its rate limit, and writes the report. Replies that grade the student, claim a past, or lack a question are asked for again once.",
-      "<b>Voice out:</b> Cartesia Sonic through a server route. <b>Camera:</b> MediaPipe Face and Pose Landmarker run on the device through WebAssembly; the video never leaves it. <b>Reports</b> are generated in the browser with jsPDF. <b>Admin panel:</b> Upstash Redis behind a password. API keys are read only by server code."
+      "<b>Voice out:</b> Cartesia Sonic through a server route. <b>Camera:</b> MediaPipe Face and Pose Landmarker run on the device through WebAssembly; the video never leaves it. <b>Reports</b> are generated in the browser with jsPDF. <b>Accounts and admin panel:</b> Upstash Redis. Passwords are stored only as salted scrypt hashes and the login is a signed httpOnly cookie; the admin panel sits behind its own password. API keys are read only by server code."
     ],
     "features_full": [
       "<b>Reading phase:</b> words underlined green (read), red (skipped), orange (not said clearly), with reading accuracy and pace measured",
@@ -151,13 +153,16 @@ export const PROJECTS: Project[] = [
       "<b>No scripted questions:</b> every follow-up grows from the student's own words and adapts to how fluent they are",
       "<b>Privacy:</b> the AI never sees the student's name (a placeholder is filled in on the device); raw audio and video are never stored",
       "<b>Report:</b> reading, conversation, filler and wrong-word findings, each with a corrected example; downloadable one-page PDF",
-      "<b>Progress:</b> trends, streaks and a recommendation for what to practise next"
+      "<b>Accounts:</b> sign up with an email and a password and the profile and finished sessions follow the student to any device; sign-in and sign-up are rate-limited",
+      "<b>Practice that sticks:</b> five ranks from Starter to Orator, XP, daily missions, nine badges, streaks and trends, with a recommendation for what to practise next",
+      "<b>Library:</b> 50 topics in eight categories, and a phase-only mode for practising just reading or just conversation"
     ],
     "challenges": [
       "<b>Preventing invented feedback.</b> Every quote in a report is verified against the transcript server-side, and points about numbers come from measurements, so empty praise is never shown.",
       "<b>Turn-taking.</b> Pause thresholds depend on whether the answer sounds finished, and the reply is requested early so it is ready when the pause ends.",
       "<b>Rate-limited models.</b> Coach replies fail over across Groq models; if the AI step fails, the report still shows reading, measured points and camera data.",
       "<b>Fragile browser storage.</b> The report always opens, held in memory with a clear notice and a download button when storage is full or blocked.",
+      "<b>Never silently losing accounts.</b> In production, accounts switch on only when a real database is set; without one they are simply not offered, instead of vanishing when the server restarts.",
       "<b>Measuring the AI.</b> <code>npm run eval</code> runs made-up sessions with mistakes planted on purpose through the real AI and marks the result, so changes can be compared with numbers."
     ],
     "testing": "The repo includes 5,561 unit tests (including checks of all 360 modules) and 44 Playwright end-to-end tests, plus the planted-mistake AI evaluation above.",
@@ -165,41 +170,41 @@ export const PROJECTS: Project[] = [
     "limitations": [
       "The free Groq plan allows about 3 coach turns a minute per model, so a busy deployment needs a paid plan",
       "The coach's voice needs Cartesia credit, or it stays silent and shows its words as text",
-      "Data lives in each browser, with no sync between devices",
+      "Without an account (or without a database behind it), data lives in each browser and does not sync between devices",
       "Pronunciation is not scored, and camera accuracy on real people has not been validated"
     ],
     "gallery": [
       [
-        "talkzy-dk-home.webp",
-        "Home: today's practice, minutes used and the recommended module."
+        "talkzy-v2-home.webp",
+        "Home: the recommended module, the two phases, your rank and today's missions."
       ],
       [
-        "talkzy-dk-library.webp",
-        "Library: practice modules matched to the student's specialization."
+        "talkzy-v2-setup.webp",
+        "First-time setup: specialization and what the student wants to improve."
       ],
       [
-        "talkzy-dk-start.webp",
-        "Start of a session: what will happen and the permission choices."
+        "talkzy-v2-library.webp",
+        "Library: modules for the student's goal, and 50 topics in eight categories."
       ],
       [
-        "talkzy-dk-reading.webp",
-        "Reading phase: the passage is read aloud and each word is marked as it is heard."
+        "talkzy-v2-reading.webp",
+        "Phase 1: the passage is read aloud and each word is underlined as it is heard."
       ],
       [
-        "talkzy-dk-conversation.webp",
-        "Conversation phase: the coach asks a question and listens for the student's answer."
+        "talkzy-v2-conversation.webp",
+        "Phase 2: the coach asks, the student speaks, and the words appear live."
       ],
       [
-        "talkzy-dk-progress.webp",
-        "Progress and session history."
+        "talkzy-v2-report.webp",
+        "The report: a summary for each part, XP earned and a plan for next time."
       ],
       [
-        "talkzy-dk-profile.webp",
-        "Profile: specialization and what the student wants to improve."
+        "talkzy-v2-report-detail.webp",
+        "Report detail: reading accuracy and every word marked as read, skipped or unclear."
       ],
       [
-        "talkzy-dk-settings.webp",
-        "Settings."
+        "talkzy-v2-progress.webp",
+        "Progress: rank, missions, badges and session history."
       ]
     ]
   },

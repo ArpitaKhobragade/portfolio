@@ -546,8 +546,6 @@ button.btn { font-family: inherit; }
 .marquee span:nth-of-type(even) { color: transparent; -webkit-text-stroke: 1.2px var(--ink); }
 .marquee i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
 @keyframes slide { to { transform: translateX(-25%); } }
-/* gallery stack */
-.gallery figure { will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .marquee .track { animation: none; } .split .w > i { transform: none; transition: none; } }
 
 .ph-split .ph-text { position: relative; z-index: 4; }
