@@ -26,6 +26,7 @@ A fast, accessible, editorial-style portfolio with five full case studies and a 
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Highlights](#highlights)
 - [Tech stack](#tech-stack)
 - [Quick start](#quick-start)
@@ -42,12 +43,19 @@ A fast, accessible, editorial-style portfolio with five full case studies and a 
 
 ---
 
+## Screenshots
+
+| Light | Dark |
+|---|---|
+| ![Home, light theme](docs/home-light.png) | ![Home, dark theme](docs/home-dark.png) |
+| ![Projects page with the fan of cards](docs/projects.png) | ![A case study page in the dark theme](docs/case-study-dark.png) |
+
 ## Highlights
 
 | | |
 |---|---|
 | **Five case studies** | Talkzy, Pooja, Penny, SynchronikAI and LabScan, each with the problem, architecture, features, engineering challenges and limits. |
-| **Light and dark theme** | Light by default. A header button switches themes and the choice is remembered. Each theme has its own portrait. |
+| **Light and dark theme** | Follows the device setting on the first visit. A header button switches themes and the choice is remembered. Each theme has its own portrait. |
 | **Typed content** | All copy lives in one typed data file. The compiler catches a missing field before it ships. |
 | **Fully static** | Every page is pre-rendered at build time and served from a CDN. No server and no database. |
 | **Considered motion** | Headline reveals, count-up numbers, a scrolling keyword band and a fan of project cards. All of it is switched off for visitors who ask for reduced motion. |
@@ -125,7 +133,8 @@ Add a project by appending an object to `PROJECTS`. Its case-study page at `/pro
 - **Static export.** `next.config.ts` sets `output: "export"`, so `npm run build` writes plain HTML, CSS and JavaScript to `out/`.
 - **Server components first.** Pages render on the server at build time. Only the header, the motion layer and the contact form ship client JavaScript.
 - **Case studies from data.** `generateStaticParams` builds a case study for every entry in `PROJECTS`, and unknown slugs return the 404 page.
-- **No theme flash.** A tiny inline script in `<head>` applies the saved theme before the first paint. The toggle then flips `data-theme="dark"` on `<html>`.
+- **No theme flash.** A tiny inline script in `<head>` picks the theme before the first paint: the saved choice if there is one, otherwise the device's light or dark setting. The toggle then flips `data-theme="dark"` on `<html>`.
+- **No forced dark mode.** The page declares `color-scheme: light dark`, so browsers that auto-darken web pages leave it alone and show the designed dark theme and portrait instead.
 - **Motion as decoration.** `Motion.tsx` only adds classes and custom properties to server-rendered markup, so the content is readable without JavaScript and untouched when the visitor prefers reduced motion.
 
 ## Design system
